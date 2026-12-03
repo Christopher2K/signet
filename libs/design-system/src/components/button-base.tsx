@@ -6,7 +6,7 @@ import { Typography } from "./typography";
 type StrictButtonProps = ComponentPropsWithoutRef<typeof html.button>;
 
 /** Button visual intent. */
-export type ButtonVariant = "primary" | "secondary";
+export type ButtonVariant = "primary" | "secondary" | "destructive";
 
 /** Button density. */
 export type ButtonSize = "sm" | "md" | "lg";
@@ -113,6 +113,14 @@ const variantStyles = css.create({
     },
     borderColor: colors.border,
   },
+  destructive: {
+    backgroundColor: {
+      default: colors.danger,
+      ":hover": colors.danger,
+      ":active": colors.danger,
+    },
+    borderColor: colors.danger,
+  },
 });
 
 const labelVariantStyles = css.create({
@@ -121,6 +129,9 @@ const labelVariantStyles = css.create({
   },
   secondary: {
     color: colors.onTag,
+  },
+  destructive: {
+    color: colors.onPrimary,
   },
 });
 
@@ -135,8 +146,9 @@ const sizeStyles = css.create({
     paddingInline: spacing[4],
   },
   lg: {
+    borderRadius: radii.lg,
     minHeight: 48,
-    paddingBlock: spacing[4],
-    paddingInline: spacing[6],
+    paddingBlock: spacing[3],
+    paddingInline: spacing[4],
   },
 });

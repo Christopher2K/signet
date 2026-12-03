@@ -1,5 +1,15 @@
-/** Phosphor icons rendered by shared components. */
-export type IconName = "arrow-square-out" | "bookmark" | "pencil";
+/** Product Phosphor icons rendered by shared components. */
+export type IconName =
+  | "arrow-square-out"
+  | "bookmark"
+  | "grid"
+  | "list"
+  | "pencil"
+  | "plus"
+  | "sign-out"
+  | "trash"
+  | "warning"
+  | "x";
 
 /** Cross-platform icon properties. */
 export type IconProps = {

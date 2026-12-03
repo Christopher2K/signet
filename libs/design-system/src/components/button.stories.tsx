@@ -15,7 +15,10 @@ const meta = {
     children: { control: "text" },
     disabled: { control: "boolean" },
     size: { control: "select", options: ["sm", "md", "lg"] },
-    variant: { control: "select", options: ["primary", "secondary"] },
+    variant: {
+      control: "select",
+      options: ["primary", "secondary", "destructive"],
+    },
   },
   decorators: [
     (Story) => (
@@ -34,6 +37,13 @@ export const Primary: Story = {};
 export const Secondary: Story = {
   args: {
     variant: "secondary",
+  },
+};
+
+export const Destructive: Story = {
+  args: {
+    children: "Delete bookmark",
+    variant: "destructive",
   },
 };
 
@@ -60,6 +70,14 @@ export const SecondaryDisabled: Story = {
   args: {
     disabled: true,
     variant: "secondary",
+  },
+};
+
+export const DestructiveDisabled: Story = {
+  args: {
+    children: "Delete bookmark",
+    disabled: true,
+    variant: "destructive",
   },
 };
 

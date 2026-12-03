@@ -1,14 +1,10 @@
-import {
-  type FormFieldErrors,
-  type SignupValues,
-  toAuthError,
-  validateSignup,
-} from "@signet/core/auth";
+import { type SignupValues, validateSignup } from "@signet/core/auth";
+import { useAuthForm } from "@signet/core/auth/react";
 import { Button, TextField, Typography } from "@signet/design-system";
 import { spacing } from "@signet/design-system/tokens.css";
 import { useTranslation } from "@signet/locale/react";
 import { useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import type { FormEvent } from "react";
 import { css, html } from "react-strict-dom";
 import { useAuth } from "../auth-context";
 
@@ -18,52 +14,24 @@ export const SignupForm = () => {
   const { t } = useTranslation("web");
   const navigate = useNavigate();
   const { signup } = useAuth();
-  const [values, setValues] = useState(initialValues);
-  const [fieldErrors, setFieldErrors] = useState<FormFieldErrors<SignupValues>>(
-    {},
-  );
-  const [formError, setFormError] = useState<string>();
-  const [pending, setPending] = useState(false);
-
-  const updateValue = (field: keyof SignupValues, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    setFieldErrors((current) => ({ ...current, [field]: undefined }));
-    setFormError(undefined);
-  };
+  const { fieldErrors, formError, pending, submit, updateValue, values } =
+    useAuthForm<SignupValues, SignupValues>({
+      initialValues,
+      onSubmit: async (request) => {
+        await signup(request);
+        await navigate({ to: "/", replace: true });
+      },
+      toRequest: (current) => ({
+        ...current,
+        email: current.email.trim(),
+        name: current.name.trim(),
+      }),
+      validate: validateSignup,
+    });
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const errors = validateSignup(values);
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      return;
-    }
-
-    setPending(true);
-    setFormError(undefined);
-    try {
-      await signup({
-        ...values,
-        email: values.email.trim(),
-        name: values.name.trim(),
-      });
-      await navigate({ to: "/", replace: true });
-    } catch (error) {
-      const authError = toAuthError(error);
-      const serverFields: FormFieldErrors<SignupValues> = {
-        email: authError.fieldErrors.email?.[0],
-        name: authError.fieldErrors.name?.[0],
-        password: authError.fieldErrors.password?.[0],
-      };
-      setFieldErrors(serverFields);
-      setFormError(
-        serverFields.email || serverFields.name || serverFields.password
-          ? undefined
-          : authError.message,
-      );
-    } finally {
-      setPending(false);
-    }
+    await submit();
   };
 
   return (

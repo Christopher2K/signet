@@ -99594,5 +99594,111 @@
       ]
     }
   ],
+  "variables": {
+    "bg": {
+      "type": "color",
+      "value": "#0B0E10"
+    },
+    "sidebar": {
+      "type": "color",
+      "value": "#0E1214"
+    },
+    "surface": {
+      "type": "color",
+      "value": "#12171A"
+    },
+    "surface-2": {
+      "type": "color",
+      "value": "#181E22"
+    },
+    "surface-3": {
+      "type": "color",
+      "value": "#20272C"
+    },
+    "border": {
+      "type": "color",
+      "value": "#283036"
+    },
+    "border-soft": {
+      "type": "color",
+      "value": "#1E252A"
+    },
+    "text": {
+      "type": "color",
+      "value": "#F3F6F4"
+    },
+    "text-secondary": {
+      "type": "color",
+      "value": "#A7B1AD"
+    },
+    "text-muted": {
+      "type": "color",
+      "value": "#727E79"
+    },
+    "accent": {
+      "type": "color",
+      "value": "#B8F36B"
+    },
+    "accent-hover": {
+      "type": "color",
+      "value": "#CBFF85"
+    },
+    "accent-ink": {
+      "type": "color",
+      "value": "#142008"
+    },
+    "accent-soft": {
+      "type": "color",
+      "value": "#223319"
+    },
+    "danger": {
+      "type": "color",
+      "value": "#FF7373"
+    },
+    "danger-soft": {
+      "type": "color",
+      "value": "#341D21"
+    },
+    "success": {
+      "type": "color",
+      "value": "#78DBA8"
+    },
+    "warning": {
+      "type": "color",
+      "value": "#F3C969"
+    },
+    "overlay-bg": {
+      "type": "color",
+      "value": "#000000CC"
+    },
+    "font-body": {
+      "type": "string",
+      "value": "Inter"
+    },
+    "font-heading": {
+      "type": "string",
+      "value": "Geist"
+    },
+    "font-mono": {
+      "type": "string",
+      "value": "Geist Mono"
+    },
+    "font-caption": {
+      "type": "string",
+      "value": "JetBrains Mono"
+    },
+    "radius-sm": {
+      "type": "number",
+      "value": 6
+    },
+    "radius-md": {
+      "type": "number",
+      "value": 10
+    },
+    "radius-lg": {
+      "type": "number",
+      "value": 14
+    }
+  },
   "fileToken": "224632bc-c75a-460a-be3f-59b75870aa27"
 }

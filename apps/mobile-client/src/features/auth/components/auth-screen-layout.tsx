@@ -1,10 +1,11 @@
-import { spacing, Typography } from "@signet/design-system";
+import { StackMark, spacing, Typography } from "@signet/design-system";
 import {
   nativeSpacing,
   useNativeTheme,
 } from "@signet/design-system/native-theme";
+import { useTranslation } from "@signet/locale/react";
 import type { ReactNode } from "react";
-import { Image, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { css, html } from "react-strict-dom";
@@ -15,6 +16,7 @@ type AuthScreenLayoutProps = {
 };
 
 export const AuthScreenLayout = ({ children }: AuthScreenLayoutProps) => {
+  const { t } = useTranslation("common");
   const theme = useNativeTheme();
 
   return (
@@ -29,17 +31,9 @@ export const AuthScreenLayout = ({ children }: AuthScreenLayoutProps) => {
       >
         <html.div data-layoutconformance="strict" style={strictStyles.content}>
           <html.div style={strictStyles.brand}>
-            <Image
-              accessible={false}
-              source={
-                theme.dark
-                  ? require("../../../../assets/images/signet-logo-dark.png")
-                  : require("../../../../assets/images/signet-logo-light.png")
-              }
-              style={styles.logo}
-            />
+            <StackMark size={48} />
             <Typography as="p" style={strictStyles.brandName} variant="title">
-              Signet
+              {t("appName")}
             </Typography>
           </html.div>
           {children}
@@ -57,10 +51,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: "center",
     padding: nativeSpacing[4],
-  },
-  logo: {
-    height: 48,
-    width: 48,
   },
 });
 

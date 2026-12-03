@@ -46,6 +46,17 @@ export const bookmarkToFormValues = (
   url: bookmark.url,
 });
 
+/** Restores editable form values from a pending create request. */
+export const bookmarkRequestToFormValues = (
+  request: CreateBookmarkRequest,
+): BookmarkFormValues => ({
+  image: request.image ?? "",
+  notes: request.notes ?? "",
+  tags: request.tags?.join(", ") ?? "",
+  title: request.title,
+  url: request.url,
+});
+
 /** Normalizes free-form tags for case-insensitive filtering. */
 export const normalizeTags = (value: string): string[] => {
   const seen = new Set<string>();

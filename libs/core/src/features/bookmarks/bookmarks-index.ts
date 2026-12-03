@@ -13,6 +13,7 @@ export { getBookmarkError } from "./bookmarks-errors";
 export {
   type BookmarkFormErrors,
   type BookmarkFormValues,
+  bookmarkRequestToFormValues,
   bookmarkSchema,
   bookmarkToFormValues,
   emptyBookmarkValues,

@@ -20,6 +20,7 @@ const meta = {
     disabled: { control: "boolean" },
     error: { control: "text" },
     label: { control: "text" },
+    size: { control: "select", options: ["md", "lg"] },
     type: { control: "select", options: ["text", "email", "password"] },
     value: { control: "text" },
   },
@@ -57,6 +58,13 @@ export const WithError: Story = {
 export const Disabled: Story = {
   args: {
     disabled: true,
+  },
+};
+
+export const Large: Story = {
+  args: {
+    id: "story-large-email",
+    size: "lg",
   },
 };
 

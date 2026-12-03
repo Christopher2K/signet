@@ -117,7 +117,9 @@ describe("Safari popup", () => {
 
     await submitForm();
 
-    expect(getElement("title-error").textContent).toBe("title_required");
+    expect(getElement("bookmark-title-error").textContent).toBe(
+      "title_required",
+    );
     expect(getElement("bookmark-title").getAttribute("aria-invalid")).toBe(
       "true",
     );

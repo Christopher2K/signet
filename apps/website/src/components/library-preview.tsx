@@ -4,7 +4,7 @@ import {
   MagnifyingGlass,
   Plus,
 } from "@phosphor-icons/react";
-import { Typography } from "@signet/design-system";
+import { BrandLockup, Typography } from "@signet/design-system";
 import {
   colors,
   radii,
@@ -14,7 +14,6 @@ import {
 import { useTranslation } from "@signet/locale/react";
 import { css, html } from "react-strict-dom";
 import { landingStyles } from "#/components/landing-styles.css";
-import { Logo } from "#/components/logo";
 
 const artworkLabel = "OG";
 const folders = [
@@ -95,7 +94,7 @@ export const LibraryPreview = () => {
     >
       <html.div style={styles.topbar}>
         <html.div>
-          <Logo compact />
+          <BrandLockup size={24} tone="accent" wordmark={t("common:appName")} />
         </html.div>
         <html.div style={styles.search}>
           <MagnifyingGlass size={18} aria-hidden="true" />

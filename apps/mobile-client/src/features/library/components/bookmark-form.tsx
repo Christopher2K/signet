@@ -1,24 +1,18 @@
 import type { CreateBookmarkRequest } from "@signet/api";
-import {
-  type BookmarkFormErrors,
-  type BookmarkFormValues,
-  emptyBookmarkValues,
-  getBookmarkError,
-  toBookmarkRequest,
-  validateBookmark,
-} from "@signet/core/bookmarks";
+import type { BookmarkFormValues } from "@signet/core/bookmarks";
+import { useBookmarkForm } from "@signet/core/bookmarks/react";
 import {
   Button,
   colors,
   radii,
   spacing,
+  TextAreaField,
   TextField,
   Typography,
-  typography,
 } from "@signet/design-system";
 import { useTranslation } from "@signet/locale/react";
 import { Image } from "expo-image";
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { Keyboard, StyleSheet } from "react-native";
 import { css, html } from "react-strict-dom";
 import { BookmarkScreenLayout } from "./bookmark-screen-layout";
@@ -40,7 +34,7 @@ export const BookmarkForm = ({
   children,
   deleteError,
   deletePending = false,
-  initialValues = emptyBookmarkValues,
+  initialValues,
   onCancel,
   onDelete,
   onSubmit,
@@ -48,60 +42,26 @@ export const BookmarkForm = ({
   submitLabel,
 }: BookmarkFormProps) => {
   const { t } = useTranslation("mobile");
-  const [values, setValues] = useState(initialValues);
-  const [fieldErrors, setFieldErrors] = useState<BookmarkFormErrors>({});
-  const [formError, setFormError] = useState<string>();
-  const [pending, setPending] = useState(false);
-  const [previewFailed, setPreviewFailed] = useState(false);
-  const busy = pending || deletePending;
-
-  const updateValue = (field: keyof BookmarkFormValues, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    setFieldErrors((current) => ({ ...current, [field]: undefined }));
-    setFormError(undefined);
-  };
-
-  const handleNotesChange = (event: unknown) => {
-    const change = event as {
-      target?: { value?: string };
-      nativeEvent?: { text?: string };
-    };
-    updateValue(
-      "notes",
-      change.target?.value ?? change.nativeEvent?.text ?? "",
-    );
-  };
+  const {
+    busy,
+    fieldErrors,
+    formError,
+    pending,
+    previewFailed,
+    setPreviewFailed,
+    submit,
+    updateValue,
+    values,
+  } = useBookmarkForm({
+    busy: deletePending,
+    initialValues,
+    onSubmit,
+  });
 
   const handleSubmit = async () => {
     Keyboard.dismiss();
-    if (busy) {
-      return;
-    }
-    const errors = validateBookmark(values);
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      return;
-    }
-    setPending(true);
-    setFormError(undefined);
-    try {
-      await onSubmit(toBookmarkRequest(values));
-    } catch (error) {
-      const bookmarkError = getBookmarkError(error);
-      setFieldErrors(bookmarkError.fieldErrors);
-      setFormError(
-        Object.values(bookmarkError.fieldErrors).some(Boolean)
-          ? undefined
-          : bookmarkError.message,
-      );
-    } finally {
-      setPending(false);
-    }
+    await submit();
   };
-
-  useEffect(() => {
-    setPreviewFailed(false);
-  }, [values.image]);
 
   return (
     <BookmarkScreenLayout
@@ -133,7 +93,7 @@ export const BookmarkForm = ({
           onValueChange={(value) => updateValue("url", value)}
           placeholder="https://example.com/article"
           required
-          style={styles.input}
+          size="lg"
           type="url"
           value={values.url}
         />
@@ -146,7 +106,7 @@ export const BookmarkForm = ({
           onValueChange={(value) => updateValue("title", value)}
           placeholder={t("form.titlePlaceholder")}
           required
-          style={styles.input}
+          size="lg"
           value={values.title}
         />
         <TextField
@@ -158,7 +118,7 @@ export const BookmarkForm = ({
           label={t("form.imageUrlOptional")}
           onValueChange={(value) => updateValue("image", value)}
           placeholder="https://example.com/image.jpg"
-          style={styles.input}
+          size="lg"
           type="url"
           value={values.image}
         />
@@ -179,45 +139,18 @@ export const BookmarkForm = ({
             )}
           </html.div>
         ) : null}
-        <html.div style={styles.notesField}>
-          <Typography
-            as="label"
-            for="native-bookmark-notes"
-            style={styles.label}
-            tone="accent"
-            variant="caption"
-          >
-            {t("form.notesOptional")}
-          </Typography>
-          <html.textarea
-            aria-describedby={
-              fieldErrors.notes ? "native-bookmark-notes-error" : undefined
-            }
-            aria-invalid={fieldErrors.notes ? true : undefined}
-            disabled={busy}
-            id="native-bookmark-notes"
-            maxLength={2000}
-            onChange={handleNotesChange}
-            placeholder={t("form.notesPlaceholder")}
-            rows={4}
-            style={[
-              styles.input,
-              styles.notes,
-              Boolean(fieldErrors.notes) && styles.inputError,
-            ]}
-            value={values.notes}
-          />
-          {fieldErrors.notes ? (
-            <Typography
-              id="native-bookmark-notes-error"
-              role="alert"
-              tone="danger"
-              variant="caption"
-            >
-              {t(fieldErrors.notes)}
-            </Typography>
-          ) : null}
-        </html.div>
+        <TextAreaField
+          disabled={busy}
+          error={fieldErrors.notes ? t(fieldErrors.notes) : undefined}
+          id="native-bookmark-notes"
+          label={t("form.notesOptional")}
+          maxLength={2000}
+          onValueChange={(value) => updateValue("notes", value)}
+          placeholder={t("form.notesPlaceholder")}
+          rows={4}
+          size="lg"
+          value={values.notes}
+        />
         <TextField
           autoCapitalize="none"
           autoComplete="off"
@@ -227,7 +160,7 @@ export const BookmarkForm = ({
           label={t("form.tagsOptional")}
           onValueChange={(value) => updateValue("tags", value)}
           placeholder={t("form.tagsPlaceholder")}
-          style={styles.input}
+          size="lg"
           value={values.tags}
         />
         <Typography tone="secondary" variant="caption">
@@ -256,7 +189,8 @@ export const BookmarkForm = ({
                 disabled={busy}
                 onClick={onDelete}
                 size="lg"
-                style={[styles.action, styles.delete]}
+                style={styles.action}
+                variant="destructive"
               >
                 {deletePending ? t("actions.deleting") : t("actions.delete")}
               </Button>
@@ -283,33 +217,6 @@ const styles = css.create({
     gap: spacing[4],
     width: "100%",
   },
-  input: {
-    borderRadius: radii.lg,
-    minHeight: 48,
-  },
-  notesField: {
-    display: "flex",
-    flexDirection: "column",
-    gap: spacing[2],
-  },
-  label: {
-    fontWeight: "700",
-  },
-  notes: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderStyle: "solid",
-    borderWidth: 1,
-    boxSizing: "border-box",
-    color: colors.text,
-    fontFamily: typography.fontFamily,
-    fontSize: typography.bodySize,
-    minHeight: 112,
-    padding: spacing[3],
-  },
-  inputError: {
-    borderColor: colors.danger,
-  },
   preview: {
     alignItems: "center",
     backgroundColor: colors.surfaceAlt,
@@ -333,9 +240,5 @@ const styles = css.create({
   action: {
     alignSelf: "stretch",
     borderRadius: radii.lg,
-  },
-  delete: {
-    backgroundColor: colors.danger,
-    borderColor: colors.danger,
   },
 });

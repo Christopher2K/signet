@@ -5,8 +5,14 @@ import { Typography } from "./typography";
 
 type StrictInputProps = ComponentPropsWithoutRef<typeof html.input>;
 
+/** Form-control density. Large controls use 48px height and radius-lg. */
+export type FormControlSize = "md" | "lg";
+
 /** Cross-platform labeled text input properties. */
-export type TextFieldProps = Omit<StrictInputProps, "id" | "onChange"> & {
+export type TextFieldProps = Omit<
+  StrictInputProps,
+  "id" | "onChange" | "size"
+> & {
   /** Stable input and error-message identifier prefix. */
   id: string;
   /** Visible input label. */
@@ -15,6 +21,8 @@ export type TextFieldProps = Omit<StrictInputProps, "id" | "onChange"> & {
   error?: string;
   /** Receives the edited text on web and native. */
   onValueChange: (value: string) => void;
+  /** Form-control density, defaulting to md. */
+  size?: FormControlSize;
 };
 
 export const TextField = ({
@@ -23,6 +31,7 @@ export const TextField = ({
   id,
   label,
   onValueChange,
+  size = "md",
   style,
   ...props
 }: TextFieldProps) => {
@@ -55,6 +64,7 @@ export const TextField = ({
         onChange={handleChange}
         style={[
           styles.input,
+          sizeStyles[size],
           Boolean(error) && styles.inputError,
           style,
           disabled && styles.inputDisabled,
@@ -116,5 +126,13 @@ const styles = css.create({
   inputDisabled: {
     backgroundColor: colors.disabled,
     color: colors.onDisabled,
+  },
+});
+
+const sizeStyles = css.create({
+  md: {},
+  lg: {
+    borderRadius: radii.lg,
+    minHeight: 48,
   },
 });

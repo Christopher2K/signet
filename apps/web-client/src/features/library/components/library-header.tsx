@@ -1,11 +1,9 @@
-import { Button, Typography } from "@signet/design-system";
+import { Button, Icon, StackMark, Typography } from "@signet/design-system";
 import { colors, radii, spacing } from "@signet/design-system/tokens.css";
 import { useTranslation } from "@signet/locale/react";
 import { useState } from "react";
 import { css, html } from "react-strict-dom";
-import { Logo } from "#/components/logo";
 import { useAuth } from "#/features/auth";
-import { Icon } from "./icon";
 
 /** Authenticated library header properties. */
 export type LibraryHeaderProps = {
@@ -26,9 +24,9 @@ export const LibraryHeader = ({ onNewBookmark }: LibraryHeaderProps) => {
   return (
     <html.header style={styles.header}>
       <html.div style={styles.brandGroup}>
-        <Logo size={24} />
+        <StackMark size={24} />
         <Typography style={styles.brand} variant="title">
-          Signet
+          {t("common:appName")}
         </Typography>
         <Typography style={styles.libraryLabel} tone="secondary">
           {t("library.header.library")}

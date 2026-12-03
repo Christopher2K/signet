@@ -5,7 +5,7 @@ import {
   getBookmarkError,
 } from "@signet/core/bookmarks";
 import { useBookmarks } from "@signet/core/bookmarks/react";
-import { BookmarkCard, Button, Typography } from "@signet/design-system";
+import { BookmarkCard, Button, Icon, Typography } from "@signet/design-system";
 import { colors, radii, spacing } from "@signet/design-system/tokens.css";
 import { useLocale, useTranslation } from "@signet/locale/react";
 import { useState } from "react";
@@ -13,7 +13,6 @@ import { css, html } from "react-strict-dom";
 import { CreateBookmarkDialog } from "./create-bookmark-dialog";
 import { DeleteBookmarkDialog } from "./delete-bookmark-dialog";
 import { EditBookmarkDialog } from "./edit-bookmark-dialog";
-import { Icon } from "./icon";
 import { LibraryHeader } from "./library-header";
 
 /** Library presentation mode. */

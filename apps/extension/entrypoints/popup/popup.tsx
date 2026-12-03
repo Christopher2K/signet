@@ -1,18 +1,17 @@
 import { emptyBookmarkValues, validateBookmark } from "@signet/core/bookmarks";
-import { Typography } from "@signet/design-system";
 import {
-  colors,
-  radii,
-  spacing,
-  typography,
-} from "@signet/design-system/tokens.css";
+  Button,
+  StackMark,
+  TextField,
+  Typography,
+} from "@signet/design-system";
+import { colors, radii, spacing } from "@signet/design-system/tokens.css";
 import { useCallback, useEffect, useState } from "react";
 import { css, html } from "react-strict-dom";
 import { browser } from "wxt/browser";
 import { popupColors } from "./popup-tokens.css";
 
 const applicationId = "co.signetapp.app";
-const darkMode = "@media (prefers-color-scheme: dark)";
 const smallViewport = "@media (max-width: 480px)";
 
 /** Requests accepted by the containing Signet app. */
@@ -69,7 +68,6 @@ export const Popup = () => {
   });
   const [title, setTitle] = useState("");
   const [titleError, setTitleError] = useState(false);
-  const [titleInput, setTitleInput] = useState<HTMLInputElement | null>(null);
 
   const handleOpenApp = useCallback((): void => {
     window.location.href = "signet://";
@@ -88,7 +86,7 @@ export const Popup = () => {
       });
       if (validation.title) {
         setTitleError(true);
-        titleInput?.focus();
+        document.getElementById("bookmark-title")?.focus();
         return;
       }
       if (validation.url) {
@@ -170,7 +168,7 @@ export const Popup = () => {
         setSaving(false);
       }
     },
-    [bookmarkUrl, canSave, saving, title, titleInput],
+    [bookmarkUrl, canSave, saving, title],
   );
 
   useEffect(() => {
@@ -250,20 +248,7 @@ export const Popup = () => {
   return (
     <html.main data-layoutconformance="strict" style={styles.main}>
       <html.header style={styles.header}>
-        <html.img
-          alt=""
-          height={32}
-          src="/images/signet-logo-light.png"
-          style={styles.logoLight}
-          width={32}
-        />
-        <html.img
-          alt=""
-          height={32}
-          src="/images/signet-logo-dark.png"
-          style={styles.logoDark}
-          width={32}
-        />
+        <StackMark size={32} />
         <html.div>
           <Typography
             as="h1"
@@ -286,47 +271,22 @@ export const Popup = () => {
 
       <html.form id="bookmark-form" ref={setForm} style={styles.form}>
         <html.div hidden={signedOut ? true : undefined} style={styles.field}>
-          <Typography
-            as="label"
-            for="bookmark-title"
-            style={styles.label}
-            tone="accent"
-            variant="caption"
-          >
-            {translate("title_label")}
-          </Typography>
-          <html.input
-            aria-describedby="title-error"
-            aria-invalid={titleError ? true : undefined}
+          <TextField
             autoComplete="off"
             disabled={controlsDisabled}
+            error={titleError ? translate("title_required") : undefined}
             id="bookmark-title"
+            label={translate("title_label")}
             name="title"
-            onChange={(event: unknown) => {
-              const change = event as { target?: { value?: string } };
-              setTitle(change.target?.value ?? "");
+            onValueChange={(value) => {
+              setTitle(value);
               setTitleError(false);
             }}
-            ref={setTitleInput}
             required
-            style={[
-              styles.input,
-              titleError && styles.inputError,
-              controlsDisabled && styles.inputDisabled,
-            ]}
+            size="lg"
             type="text"
             value={title}
           />
-          <Typography
-            as="p"
-            hidden={titleError ? undefined : true}
-            id="title-error"
-            style={styles.fieldError}
-            tone="danger"
-            variant="caption"
-          >
-            {titleError ? translate("title_required") : ""}
-          </Typography>
         </html.div>
 
         <html.fieldset
@@ -386,28 +346,26 @@ export const Popup = () => {
           </Typography>
         </html.div>
 
-        <html.button
+        <Button
           disabled={controlsDisabled}
           hidden={signedOut ? true : undefined}
           id="save-button"
-          style={[styles.button, controlsDisabled && styles.buttonDisabled]}
+          size="lg"
+          style={styles.formButton}
           type="submit"
         >
-          <Typography style={styles.buttonLabel}>
-            {translate(saving ? "saving" : "save")}
-          </Typography>
-        </html.button>
-        <html.button
+          {translate(saving ? "saving" : "save")}
+        </Button>
+        <Button
           hidden={signedOut ? undefined : true}
           id="open-app-button"
           onClick={handleOpenApp}
-          style={styles.button}
+          size="lg"
+          style={styles.formButton}
           type="button"
         >
-          <Typography style={styles.buttonLabel}>
-            {translate("open_app")}
-          </Typography>
-        </html.button>
+          {translate("open_app")}
+        </Button>
       </html.form>
     </html.main>
   );
@@ -437,20 +395,6 @@ const styles = css.create({
       [smallViewport]: spacing[5],
     },
   },
-  logoLight: {
-    display: {
-      default: "block",
-      [darkMode]: "none",
-    },
-    flexShrink: 0,
-  },
-  logoDark: {
-    display: {
-      default: "none",
-      [darkMode]: "block",
-    },
-    flexShrink: 0,
-  },
   title: {
     lineHeight: 1.3,
   },
@@ -471,6 +415,9 @@ const styles = css.create({
     flexDirection: "column",
     gap: spacing[3],
   },
+  formButton: {
+    alignSelf: "stretch",
+  },
   fieldset: {
     borderWidth: 0,
     margin: 0,
@@ -479,36 +426,6 @@ const styles = css.create({
   },
   label: {
     fontWeight: "700",
-  },
-  input: {
-    backgroundColor: colors.surface,
-    borderColor: {
-      default: colors.border,
-      ":focus": colors.accent,
-    },
-    borderRadius: radii.lg,
-    borderStyle: "solid",
-    borderWidth: 1,
-    boxShadow: {
-      default: "none",
-      ":focus": `0 0 0 2px ${colors.accent}, 0 0 0 4px ${popupColors.focusHalo}`,
-    },
-    boxSizing: "border-box",
-    color: colors.text,
-    fontFamily: typography.fontFamily,
-    fontSize: typography.bodySize,
-    lineHeight: 1.5,
-    minHeight: 48,
-    outlineStyle: "none",
-    paddingBlock: spacing[3],
-    paddingInline: spacing[3],
-    width: "100%",
-  },
-  inputError: {
-    borderColor: colors.danger,
-  },
-  inputDisabled: {
-    opacity: 0.65,
   },
   url: {
     lineHeight: 1.6,
@@ -538,49 +455,6 @@ const styles = css.create({
   },
   statusMessageWithTitle: {
     marginTop: spacing[1],
-  },
-  fieldError: {
-    lineHeight: 1.5,
-  },
-  button: {
-    alignItems: "center",
-    backgroundColor: {
-      default: colors.primary,
-      ":hover": colors.primaryHover,
-      ":active": colors.primaryActive,
-    },
-    borderRadius: radii.lg,
-    borderStyle: "none",
-    boxShadow: {
-      default: "none",
-      ":focus-visible": `0 0 0 4px ${popupColors.focusHalo}`,
-    },
-    boxSizing: "border-box",
-    cursor: "pointer",
-    display: "flex",
-    justifyContent: "center",
-    minHeight: 48,
-    outlineColor: colors.accent,
-    outlineOffset: 0,
-    outlineStyle: {
-      default: "none",
-      ":focus-visible": "solid",
-    },
-    outlineWidth: {
-      default: 0,
-      ":focus-visible": 2,
-    },
-    paddingBlock: spacing[3],
-    paddingInline: spacing[4],
-  },
-  buttonLabel: {
-    color: colors.onPrimary,
-    fontWeight: "700",
-  },
-  buttonDisabled: {
-    cursor: "default",
-    opacity: 0.55,
-    pointerEvents: "none",
   },
 });
 

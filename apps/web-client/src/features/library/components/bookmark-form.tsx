@@ -1,21 +1,15 @@
 import type { CreateBookmarkRequest } from "@signet/api";
+import type { BookmarkFormValues } from "@signet/core/bookmarks";
+import { useBookmarkForm } from "@signet/core/bookmarks/react";
 import {
-  type BookmarkFormErrors,
-  type BookmarkFormValues,
-  emptyBookmarkValues,
-  getBookmarkError,
-  toBookmarkRequest,
-  validateBookmark,
-} from "@signet/core/bookmarks";
-import { Button, TextField, Typography } from "@signet/design-system";
-import {
-  colors,
-  radii,
-  spacing,
-  typography,
-} from "@signet/design-system/tokens.css";
+  Button,
+  TextAreaField,
+  TextField,
+  Typography,
+} from "@signet/design-system";
+import { colors, radii, spacing } from "@signet/design-system/tokens.css";
 import { useTranslation } from "@signet/locale/react";
-import { type FormEvent, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { css, html } from "react-strict-dom";
 
 /** Shared bookmark editor properties. */
@@ -31,7 +25,7 @@ export type BookmarkFormProps = {
 
 export const BookmarkForm = ({
   idPrefix,
-  initialValues = emptyBookmarkValues,
+  initialValues,
   onCancel,
   onDelete,
   onSubmit,
@@ -39,54 +33,27 @@ export const BookmarkForm = ({
   submitLabel,
 }: BookmarkFormProps) => {
   const { t } = useTranslation("web");
-  const [values, setValues] = useState(initialValues);
-  const [fieldErrors, setFieldErrors] = useState<BookmarkFormErrors>({});
-  const [formError, setFormError] = useState<string>();
-  const [pending, setPending] = useState(false);
-  const [previewFailed, setPreviewFailed] = useState(false);
-
-  const updateValue = (field: keyof BookmarkFormValues, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    setFieldErrors((current) => ({ ...current, [field]: undefined }));
-    setFormError(undefined);
-  };
+  const {
+    busy,
+    fieldErrors,
+    formError,
+    pending,
+    previewFailed,
+    setPreviewFailed,
+    submit,
+    updateValue,
+    values,
+  } = useBookmarkForm({ initialValues, onSubmit });
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending) {
-      return;
-    }
-    const errors = validateBookmark(values);
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      const firstField = ["url", "title", "image", "notes"].find(
-        (field) => errors[field as keyof BookmarkFormErrors],
-      );
-      if (firstField) {
-        document.getElementById(`${idPrefix}-${firstField}`)?.focus();
-      }
-      return;
-    }
-    setPending(true);
-    setFormError(undefined);
-    try {
-      await onSubmit(toBookmarkRequest(values));
-    } catch (error) {
-      const bookmarkError = getBookmarkError(error);
-      setFieldErrors(bookmarkError.fieldErrors);
-      setFormError(
-        Object.values(bookmarkError.fieldErrors).some(Boolean)
-          ? undefined
-          : bookmarkError.message,
-      );
-    } finally {
-      setPending(false);
+    const result = await submit();
+    if (result.status === "invalid" && result.firstInvalidField) {
+      document
+        .getElementById(`${idPrefix}-${result.firstInvalidField}`)
+        ?.focus();
     }
   };
-
-  useEffect(() => {
-    setPreviewFailed(false);
-  }, [values.image]);
 
   return (
     <html.form
@@ -148,47 +115,19 @@ export const BookmarkForm = ({
           )}
         </html.div>
       ) : null}
-      <html.div style={styles.textareaField}>
-        <Typography
-          as="label"
-          for={`${idPrefix}-notes`}
-          style={styles.label}
-          tone="accent"
-          variant="caption"
-        >
-          {t("library.form.notes")}
-        </Typography>
-        <html.textarea
-          aria-describedby={
-            fieldErrors.notes ? `${idPrefix}-notes-error` : undefined
-          }
-          aria-invalid={fieldErrors.notes ? true : undefined}
-          disabled={pending}
-          id={`${idPrefix}-notes`}
-          maxLength={2000}
-          name="notes"
-          onChange={(event: { target: { value: string } }) =>
-            updateValue("notes", event.target.value)
-          }
-          placeholder={t("library.form.notesPlaceholder")}
-          rows={4}
-          style={[
-            styles.textarea,
-            Boolean(fieldErrors.notes) && styles.inputError,
-          ]}
-          value={values.notes}
-        />
-        {fieldErrors.notes ? (
-          <Typography
-            id={`${idPrefix}-notes-error`}
-            role="alert"
-            tone="danger"
-            variant="caption"
-          >
-            {t(fieldErrors.notes)}
-          </Typography>
-        ) : null}
-      </html.div>
+      <TextAreaField
+        disabled={pending}
+        error={fieldErrors.notes ? t(fieldErrors.notes) : undefined}
+        id={`${idPrefix}-notes`}
+        label={t("library.form.notes")}
+        maxLength={2000}
+        name="notes"
+        onValueChange={(value) => updateValue("notes", value)}
+        placeholder={t("library.form.notesPlaceholder")}
+        rows={4}
+        style={styles.textarea}
+        value={values.notes}
+      />
       <TextField
         disabled={pending}
         error={fieldErrors.tags ? t(fieldErrors.tags) : undefined}
@@ -211,17 +150,18 @@ export const BookmarkForm = ({
       <html.div style={styles.actions}>
         {onDelete ? (
           <Button
-            disabled={pending}
+            disabled={busy}
             onClick={onDelete}
-            style={[styles.delete, styles.actionButton]}
+            style={styles.actionButton}
             type="button"
+            variant="destructive"
           >
             {t("actions.delete")}
           </Button>
         ) : null}
         <html.div style={styles.actionGroup}>
           <Button
-            disabled={pending}
+            disabled={busy}
             onClick={onCancel}
             style={styles.actionButton}
             type="button"
@@ -229,7 +169,7 @@ export const BookmarkForm = ({
           >
             {t("actions.cancel")}
           </Button>
-          <Button disabled={pending} style={styles.actionButton} type="submit">
+          <Button disabled={busy} style={styles.actionButton} type="submit">
             {pending ? (pendingLabel ?? t("library.form.saving")) : submitLabel}
           </Button>
         </html.div>
@@ -244,45 +184,8 @@ const styles = css.create({
     flexDirection: "column",
     gap: spacing[4],
   },
-  textareaField: {
-    display: "flex",
-    flexDirection: "column",
-    gap: spacing[2],
-  },
-  label: {
-    fontWeight: "700",
-  },
   textarea: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radii.md,
-    borderStyle: "solid",
-    borderWidth: 1,
-    boxSizing: "border-box",
-    color: colors.text,
-    fontFamily: "inherit",
-    fontSize: typography.bodySize,
-    lineHeight: 1.5,
-    minHeight: 104,
-    "@media (pointer: fine)": {
-      boxShadow: {
-        default: "none",
-        ":focus-visible": `0 0 0 4px ${colors.focusHalo}`,
-      },
-      outlineColor: colors.focusRing,
-      outlineOffset: 0,
-      outlineStyle: "solid",
-      outlineWidth: {
-        default: 0,
-        ":focus-visible": 2,
-      },
-    },
-    padding: spacing[3],
     resize: "vertical",
-    width: "100%",
-  },
-  inputError: {
-    borderColor: colors.danger,
   },
   preview: {
     alignItems: "center",
@@ -334,9 +237,5 @@ const styles = css.create({
       default: "auto",
       "@media (max-width: 600px)": "100%",
     },
-  },
-  delete: {
-    backgroundColor: colors.danger,
-    borderColor: colors.danger,
   },
 });

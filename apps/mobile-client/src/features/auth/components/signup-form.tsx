@@ -1,76 +1,41 @@
-import { normalizeServerUrl, toAuthError } from "@signet/core/auth";
-import { useAuth } from "@signet/core/auth/react";
-import {
-  Button,
-  radii,
-  spacing,
-  TextField,
-  Typography,
-} from "@signet/design-system";
+import { normalizeServerUrl } from "@signet/core/auth";
+import { useAuth, useAuthForm } from "@signet/core/auth/react";
+import { Button, spacing, TextField, Typography } from "@signet/design-system";
 import { useTranslation } from "@signet/locale/react";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { Keyboard } from "react-native";
 import { css, html } from "react-strict-dom";
 import type { SignupValues } from "../types";
-import { type FormFieldErrors, validateSignup } from "../validation";
+import { validateSignup } from "../validation";
 
 export const SignupForm = () => {
   const router = useRouter();
   const { serverUrl, signup } = useAuth();
   const { t } = useTranslation("mobile");
-  const [values, setValues] = useState<SignupValues>(() => ({
-    email: "",
-    name: "",
-    password: "",
-    serverUrl,
-  }));
-  const [fieldErrors, setFieldErrors] = useState<FormFieldErrors<SignupValues>>(
-    {},
-  );
-  const [formError, setFormError] = useState<string>();
-  const [pending, setPending] = useState(false);
-
-  const updateValue = (field: keyof SignupValues, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    setFieldErrors((current) => ({ ...current, [field]: undefined }));
-    setFormError(undefined);
-  };
+  const { fieldErrors, formError, pending, submit, updateValue, values } =
+    useAuthForm<SignupValues, SignupValues>({
+      initialValues: () => ({
+        email: "",
+        name: "",
+        password: "",
+        serverUrl,
+      }),
+      onSubmit: async (request) => {
+        await signup(request);
+        router.replace("/");
+      },
+      toRequest: (current) => ({
+        ...current,
+        email: current.email.trim(),
+        name: current.name.trim(),
+        serverUrl: normalizeServerUrl(current.serverUrl),
+      }),
+      validate: validateSignup,
+    });
 
   const handleSubmit = async () => {
     Keyboard.dismiss();
-    const errors = validateSignup(values);
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      return;
-    }
-
-    setPending(true);
-    setFormError(undefined);
-    try {
-      await signup({
-        ...values,
-        email: values.email.trim(),
-        name: values.name.trim(),
-        serverUrl: normalizeServerUrl(values.serverUrl),
-      });
-      router.replace("/");
-    } catch (error) {
-      const authError = toAuthError(error);
-      const serverFields: FormFieldErrors<SignupValues> = {
-        email: authError.fieldErrors.email?.[0],
-        name: authError.fieldErrors.name?.[0],
-        password: authError.fieldErrors.password?.[0],
-      };
-      setFieldErrors(serverFields);
-      setFormError(
-        serverFields.email || serverFields.name || serverFields.password
-          ? undefined
-          : authError.message,
-      );
-    } finally {
-      setPending(false);
-    }
+    await submit();
   };
 
   return (
@@ -87,7 +52,7 @@ export const SignupForm = () => {
           onValueChange={(value) => updateValue("serverUrl", value)}
           placeholder="https://signet.example.com"
           required
-          style={strictStyles.input}
+          size="lg"
           type="url"
           value={values.serverUrl}
         />
@@ -102,7 +67,7 @@ export const SignupForm = () => {
           onValueChange={(value) => updateValue("name", value)}
           placeholder={t("auth.namePlaceholder")}
           required
-          style={strictStyles.input}
+          size="lg"
           type="text"
           value={values.name}
         />
@@ -117,7 +82,7 @@ export const SignupForm = () => {
           onValueChange={(value) => updateValue("email", value)}
           placeholder="name@example.com"
           required
-          style={strictStyles.input}
+          size="lg"
           type="email"
           value={values.email}
         />
@@ -132,7 +97,7 @@ export const SignupForm = () => {
           name="password"
           onValueChange={(value) => updateValue("password", value)}
           required
-          style={strictStyles.input}
+          size="lg"
           type="password"
           value={values.password}
         />
@@ -202,16 +167,11 @@ const strictStyles = css.create({
     gap: spacing[4],
     width: "100%",
   },
-  input: {
-    borderRadius: radii.lg,
-    minHeight: 48,
-  },
   error: {
     lineHeight: 1.5,
   },
   submit: {
     alignSelf: "stretch",
-    borderRadius: radii.lg,
     marginTop: spacing[2],
   },
   link: {

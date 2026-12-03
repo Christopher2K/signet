@@ -1,9 +1,9 @@
-import { Typography } from "@signet/design-system";
+import { StackMark, Typography } from "@signet/design-system";
 import { colors, radii, spacing } from "@signet/design-system/tokens.css";
+import { useTranslation } from "@signet/locale/react";
 import { useLinkProps } from "@tanstack/react-router";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { css, html } from "react-strict-dom";
-import { Logo } from "#/components/logo";
 
 /** Shared centered auth-screen properties. */
 export type AuthLayoutProps = {
@@ -21,6 +21,7 @@ export const AuthLayout = ({
   footerQuestion,
   title,
 }: AuthLayoutProps) => {
+  const { t } = useTranslation("common");
   const footerLinkProps = useLinkProps({
     to: footerLinkTo,
   }) as ComponentPropsWithoutRef<typeof html.a>;
@@ -28,9 +29,9 @@ export const AuthLayout = ({
   return (
     <html.main style={styles.page}>
       <html.div style={styles.brand}>
-        <Logo size={32} />
+        <StackMark size={32} />
         <Typography style={styles.wordmark} variant="title">
-          Signet
+          {t("appName")}
         </Typography>
       </html.div>
       <html.section style={styles.card}>

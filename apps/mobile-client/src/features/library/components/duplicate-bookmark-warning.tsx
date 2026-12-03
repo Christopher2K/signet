@@ -2,6 +2,7 @@ import type { Bookmark } from "@signet/api";
 import {
   Button,
   colors,
+  Icon,
   radii,
   spacing,
   Typography,
@@ -9,7 +10,6 @@ import {
 import { useNativeTheme } from "@signet/design-system/native-theme";
 import { useTranslation } from "@signet/locale/react";
 import { css, html } from "react-strict-dom";
-import { BookmarkIcon } from "./bookmark-icon";
 
 /** Duplicate URL warning properties. */
 type DuplicateBookmarkWarningProps = {
@@ -38,7 +38,7 @@ export const DuplicateBookmarkWarning = ({
 
   return (
     <html.div data-layoutconformance="strict" style={styles.content}>
-      <BookmarkIcon color={theme.primary} name="warning" size={32} />
+      <Icon color={theme.primary} name="warning" size={32} />
       <Typography as="h1" variant="headline">
         {checkFailed ? t("duplicate.checkFailed") : t("duplicate.alreadySaved")}
       </Typography>

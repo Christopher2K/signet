@@ -1,9 +1,8 @@
-import { Typography } from "@signet/design-system";
+import { BrandLockup, Typography } from "@signet/design-system";
 import { colors, spacing } from "@signet/design-system/tokens.css";
 import { useTranslation } from "@signet/locale/react";
 import { css, html } from "react-strict-dom";
 import { landingStyles } from "#/components/landing-styles.css";
-import { Logo } from "#/components/logo";
 import { githubUrl } from "#/links";
 
 export const SiteFooter = () => {
@@ -13,7 +12,7 @@ export const SiteFooter = () => {
     <html.footer style={[landingStyles.pageShell, styles.footer]}>
       <html.div style={styles.main}>
         <html.div style={styles.brand}>
-          <Logo />
+          <BrandLockup size={28} tone="accent" wordmark={t("common:appName")} />
           <Typography as="p" variant="caption" tone="secondary">
             {t("marketing.footer.tagline")}
           </Typography>

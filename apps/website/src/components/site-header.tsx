@@ -1,18 +1,21 @@
-import { Typography } from "@signet/design-system";
+import { BrandLockup, Typography } from "@signet/design-system";
 import { colors, spacing, typography } from "@signet/design-system/tokens.css";
 import { useTranslation } from "@signet/locale/react";
 import { css, html } from "react-strict-dom";
 import { ActionLink } from "#/components/action-link";
 import { landingStyles } from "#/components/landing-styles.css";
-import { Logo } from "#/components/logo";
 
 export const SiteHeader = () => {
   const { t } = useTranslation("web");
 
   return (
     <html.header style={[landingStyles.pageShell, styles.header]}>
-      <html.a href="#top" aria-label="Signet" style={styles.brandLink}>
-        <Logo />
+      <html.a
+        href="#top"
+        aria-label={t("common:appName")}
+        style={styles.brandLink}
+      >
+        <BrandLockup size={28} tone="accent" wordmark={t("common:appName")} />
       </html.a>
       <html.nav aria-label={t("marketing.nav.features")} style={styles.nav}>
         <html.a href="#features" style={styles.navLink}>

@@ -1,9 +1,8 @@
-import { Typography } from "@signet/design-system";
+import { Icon, Typography } from "@signet/design-system";
 import { colors, radii, spacing } from "@signet/design-system/tokens.css";
 import { useTranslation } from "@signet/locale/react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { css, html } from "react-strict-dom";
-import { Icon } from "./icon";
 
 /** Accessible modal dialog properties. */
 export type DialogProps = {

@@ -1,73 +1,39 @@
-import { normalizeServerUrl, toAuthError } from "@signet/core/auth";
-import { useAuth } from "@signet/core/auth/react";
-import {
-  Button,
-  radii,
-  spacing,
-  TextField,
-  Typography,
-} from "@signet/design-system";
+import { normalizeServerUrl } from "@signet/core/auth";
+import { useAuth, useAuthForm } from "@signet/core/auth/react";
+import { Button, spacing, TextField, Typography } from "@signet/design-system";
 import { useTranslation } from "@signet/locale/react";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { Keyboard } from "react-native";
 import { css, html } from "react-strict-dom";
 import type { LoginValues } from "../types";
-import { type FormFieldErrors, validateLogin } from "../validation";
+import { validateLogin } from "../validation";
 
 export const LoginForm = () => {
   const router = useRouter();
   const { login, serverUrl } = useAuth();
   const { t } = useTranslation("mobile");
-  const [values, setValues] = useState<LoginValues>(() => ({
-    email: "",
-    password: "",
-    serverUrl,
-  }));
-  const [fieldErrors, setFieldErrors] = useState<FormFieldErrors<LoginValues>>(
-    {},
-  );
-  const [formError, setFormError] = useState<string>();
-  const [pending, setPending] = useState(false);
-
-  const updateValue = (field: keyof LoginValues, value: string) => {
-    setValues((current) => ({ ...current, [field]: value }));
-    setFieldErrors((current) => ({ ...current, [field]: undefined }));
-    setFormError(undefined);
-  };
+  const { fieldErrors, formError, pending, submit, updateValue, values } =
+    useAuthForm<LoginValues, LoginValues>({
+      initialValues: () => ({
+        email: "",
+        password: "",
+        serverUrl,
+      }),
+      onSubmit: async (request) => {
+        await login(request);
+        router.replace("/");
+      },
+      toRequest: (current) => ({
+        ...current,
+        email: current.email.trim(),
+        serverUrl: normalizeServerUrl(current.serverUrl),
+      }),
+      validate: validateLogin,
+    });
 
   const handleSubmit = async () => {
     Keyboard.dismiss();
-    const errors = validateLogin(values);
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      return;
-    }
-
-    setPending(true);
-    setFormError(undefined);
-    try {
-      await login({
-        ...values,
-        email: values.email.trim(),
-        serverUrl: normalizeServerUrl(values.serverUrl),
-      });
-      router.replace("/");
-    } catch (error) {
-      const authError = toAuthError(error);
-      const serverFields: FormFieldErrors<LoginValues> = {
-        email: authError.fieldErrors.email?.[0],
-        password: authError.fieldErrors.password?.[0],
-      };
-      setFieldErrors(serverFields);
-      setFormError(
-        serverFields.email || serverFields.password
-          ? undefined
-          : authError.message,
-      );
-    } finally {
-      setPending(false);
-    }
+    await submit();
   };
 
   return (
@@ -84,7 +50,7 @@ export const LoginForm = () => {
           onValueChange={(value) => updateValue("serverUrl", value)}
           placeholder="https://signet.example.com"
           required
-          style={strictStyles.input}
+          size="lg"
           type="url"
           value={values.serverUrl}
         />
@@ -99,7 +65,7 @@ export const LoginForm = () => {
           onValueChange={(value) => updateValue("email", value)}
           placeholder="name@example.com"
           required
-          style={strictStyles.input}
+          size="lg"
           type="email"
           value={values.email}
         />
@@ -114,7 +80,7 @@ export const LoginForm = () => {
           name="password"
           onValueChange={(value) => updateValue("password", value)}
           required
-          style={strictStyles.input}
+          size="lg"
           type="password"
           value={values.password}
         />
@@ -181,16 +147,11 @@ const strictStyles = css.create({
     gap: spacing[4],
     width: "100%",
   },
-  input: {
-    borderRadius: radii.lg,
-    minHeight: 48,
-  },
   error: {
     lineHeight: 1.5,
   },
   submit: {
     alignSelf: "stretch",
-    borderRadius: radii.lg,
     marginTop: spacing[2],
   },
   link: {

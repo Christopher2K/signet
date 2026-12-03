@@ -71,7 +71,7 @@ export const DeleteBookmarkDialog = ({
         <Button
           disabled={mutation.isPending}
           onClick={() => void handleDelete()}
-          style={styles.delete}
+          variant="destructive"
         >
           {mutation.isPending
             ? t("library.deleteDialog.pending")
@@ -106,9 +106,5 @@ const styles = css.create({
     display: "flex",
     gap: spacing[3],
     justifyContent: "flex-end",
-  },
-  delete: {
-    backgroundColor: colors.danger,
-    borderColor: colors.danger,
   },
 });
