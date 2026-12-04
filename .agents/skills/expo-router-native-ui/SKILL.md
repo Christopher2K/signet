@@ -36,4 +36,4 @@ Build navigation chrome with Expo Router's native APIs so platform behavior, acc
 2. Exercise the action on iOS and Android, including its dismissal or navigation result and accessibility label.
 3. Inspect rendering in light and dark modes when semantic colors change.
 4. Export both native platforms when changing platform-specific assets or toolbar APIs.
-5. Update `DESIGN.md` and the corresponding `design/client-designs.pen` screens when native navigation designs change.
+5. Update `DESIGN.md` and the corresponding Doop **04 · Native** frames when native navigation designs change. Follow the `doop-workflow` skill; keep the `§37–§44` frame names and `data-doop-*` wiring intact.

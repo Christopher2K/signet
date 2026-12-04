@@ -2,10 +2,12 @@
 
 > **Design system & principles:** See [DESIGN.md](../../DESIGN.md). This file is web-specific page inventory only — pages, dialogs, sitemap, states, and traceability derived from the spec. Design tokens, components, and motion live in DESIGN.md; do not duplicate them here.
 
-**Source:** `SPECIFICATION.md` v1 draft 2026-11-07 (§3–§10, F01–F10, W-01–W-09)  
-**Canonical design doc:** [DESIGN.md](../../DESIGN.md)  
-**Status:** Map v1 — for design, not final routes  
-**Client:** Website — primary P0 manager (§6.1)
+- **Source:** `SPECIFICATION.md` v1 draft 2026-11-07 (§3–§10, F01–F10, W-01–W-09)
+- **Canonical visual design:** [Doop **03 · Web**](https://doop.coollab.dev/c/bIkQiZb3LW?page=eWwJvWsIPw) (canvas [Signet](https://doop.coollab.dev/c/bIkQiZb3LW)) — the only design surface; all design work happens there. `design/client-designs.pen` was removed after the migration and must not be recreated or used for new design work.
+- **Frame index:** [`design/doop-frame-map.json`](../doop-frame-map.json) — durable page/frame/coverage map; do not duplicate frame IDs here
+- **Canonical design rules:** [DESIGN.md](../../DESIGN.md)
+- **Status:** Map v1 — for design, not final routes. Doop frames are drafts unless a human marks them `ready_for_dev`.
+- **Client:** Website — primary P0 manager (§6.1)
 
 > Website must work responsive (desktop + 390px mobile, folder tree → drawer, W-09). No install required. All shared features work here first. This map includes every page, dialog, and state implied by the spec. Out-of-scope items from §9 are excluded.
 
@@ -75,7 +77,7 @@ AUTHENTICATED (app shell: topbar + folder tree + main)
 
 **Route relationship:** M1 is a public promotional entry at the proposed `/welcome` route. Self-hosting is currently the only onboarding path: visitors run their own Docker instance rather than joining a default Signet cloud. M1 does not replace authenticated `/` (L1 Library Home), change the existing signed-out first-load/login behavior, or add prompts to anonymous `/s/:token` pages. It uses no authenticated app shell and makes no central-cloud, customer-proof, or licensing claims. A1/A2 remain unchanged because each self-hosted deployment still authenticates its own users.
 
-**Responsive behavior:** Desktop is a 1440px editorial grid with split hero, sidebar-plus-list library mockup, 2×2 feature cards, three columns of steps, and a two-column self-hosting panel. At 390px the navigation and actions stack, the mockup removes the sidebar in favor of compact filters and stacked cards, all feature/step/self-hosting columns become one column, and primary actions become full width. Canonical design: `design/client-designs.pen` §43.
+**Responsive behavior:** Desktop is a 1440px editorial grid with split hero, sidebar-plus-list library mockup, 2×2 feature cards, three columns of steps, and a two-column self-hosting panel. At 390px the navigation and actions stack, the mockup removes the sidebar in favor of compact filters and stacked cards, all feature/step/self-hosting columns become one column, and primary actions become full width. Canonical design: Doop **03 · Web** §43 (Desktop 1440 and Mobile 390, light).
 
 ---
 
@@ -229,6 +231,10 @@ All under `/s/:token`. No signup/login prompt (F10). Internal same-server sharin
 
 ---
 
-## 9. Naming in the canonical design file
+## 9. Naming on the canonical Doop canvas
 
-All screens live as vertically stacked top-level sections in `design/client-designs.pen`; do not split pages into separate `.pen` files. Section names carry the stable page/state ID and title (for example `§6 A1 Login`, `§8 L1 All Bookmarks`, `§23 D4 Share`). Shared components and cross-page states live in their own sections. Keep this map as the page inventory and `DESIGN.md` as the token/component specification.
+All web screens live on Doop [**03 · Web**](https://doop.coollab.dev/c/bIkQiZb3LW?page=eWwJvWsIPw). Do not create a parallel web page or a separate canvas per page. Frame names carry the stable section and page/state ID plus the variant: `§<section> <ID> <Title> · <Breakpoint> · <Theme>` — for example `§6 A1 Login`, `§8 L1 All Bookmarks`, `§23 D4 Share`. The six product frames per web family are Desktop/Tablet/Mobile × Light/Dark; M1 marketing has Desktop 1440 and Mobile 390.
+
+Foundations §0–§5 live on **01 · Foundations**, shared components and cross-page states §5/§36 on **02 · Components**, component mains on **07 · Component mains**, native on **04 · Native**, Safari on **05 · Safari Quick Save**, and logo sheets §46–§54 on **06 · Logo**. Keep the page/state ID in every frame name so designs, code, and spec link with the same handle.
+
+Keep this map as the product/page inventory, [`design/doop-frame-map.json`](../doop-frame-map.json) as the durable frame index, and [DESIGN.md](../../DESIGN.md) as the token/component specification. Do not duplicate the full frame list here.

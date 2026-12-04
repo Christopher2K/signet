@@ -31,9 +31,12 @@ devenv shell -- check-api-client
 
 Commit the endpoint changes together with `apps/api/openapi.json` and `libs/api/src/generated`. Never edit generated client files manually.
 
-## Specifications
+## Design and specifications
 
-- For the design direction, follow the [design specification](./DESIGN.md).
+- **Doop is the only design surface:** [Signet canvas](https://doop.coollab.dev/c/bIkQiZb3LW). All design work must happen there. Whenever app designs change, update the corresponding Doop frames in the same change.
+- Use the `doop-workflow` skill for canvas work and `doop-design-audit` for design QA. Do not treat an old screenshot or a locally edited copy as the source of truth.
+- The durable page/frame index is [design/doop-frame-map.json](./design/doop-frame-map.json); migration history and audit evidence are in [design/doop-migration-report.md](./design/doop-migration-report.md).
+- For the design direction, follow the [design specification](./DESIGN.md) — semantic tokens, component rules, and design language. Do not duplicate the page inventory there.
 - For the product direction, follow the [product specification](./SPECIFICATION.md).
-- Whenever app designs change, update the corresponding screens in `design/client-designs.pen` in the same change so the implementation and canonical Pen designs stay in sync.
+- `design/client-designs.pen` was removed after the Pen → Doop migration. There is no Pen source in the repository, and Pen files must not be recreated or used for new design work. `design/web/web-pages-map.md` remains the web product/page inventory.
 
