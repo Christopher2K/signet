@@ -3,5 +3,5 @@
     .front { fill: #7C2D12; }
     @media (prefers-color-scheme: dark) { .front { fill: #F2C9A4; } }
   </style>
-  <path class="front" d="M3 4a2 2 0 0 1 2-2h8v12l-5-3-5 3V4Z"/>
+  <path class="front" d="M3 3A2 2 0 0 1 5 1H11A2 2 0 0 1 13 3V15L8 12L3 15Z"/>
 </svg>

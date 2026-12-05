@@ -39,9 +39,9 @@
 
     <!-- Signet lockup -->
     <g transform="translate(64 43) scale(1.5)">
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H16V25L10 21.4L4 25V5.5Z" fill="#F2C9A4"/>
-      <path d="M9 7.5A2.5 2.5 0 0 1 11.5 5H21V27L15 23.4L9 27V7.5Z" fill="#C2410C"/>
-      <path d="M14 9.5A2.5 2.5 0 0 1 16.5 7H26V29L20 25.4L14 29V9.5Z" fill="#7C2D12"/>
+      <path d="M2 5.5A3.5 3.5 0 0 1 5.5 2H12.5A3.5 3.5 0 0 1 16 5.5V3.5H12.5A5.5 5.5 0 0 0 7 9V19.43L2 23Z" fill="#F2C9A4"/>
+      <path d="M9 9A3.5 3.5 0 0 1 12.5 5.5H19.5A3.5 3.5 0 0 1 23 9V7H19.5A5.5 5.5 0 0 0 14 12.5V22.93L9 26.5Z" fill="#C2410C"/>
+      <path d="M16 12.5A3.5 3.5 0 0 1 19.5 9H26.5A3.5 3.5 0 0 1 30 12.5V30L23 25L16 30Z" fill="#7C2D12"/>
     </g>
     <text x="132" y="82" fill="#7C2D12" font-size="31" class="bold" letter-spacing="-1.4">Signet</text>
 
@@ -80,9 +80,9 @@
 
       <!-- Mini Stack -->
       <g transform="translate(762 109) scale(0.92)">
-        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H16V25L10 21.4L4 25V5.5Z" fill="#F2C9A4"/>
-        <path d="M9 7.5A2.5 2.5 0 0 1 11.5 5H21V27L15 23.4L9 27V7.5Z" fill="#C2410C"/>
-        <path d="M14 9.5A2.5 2.5 0 0 1 16.5 7H26V29L20 25.4L14 29V9.5Z" fill="#7C2D12"/>
+        <path d="M2 5.5A3.5 3.5 0 0 1 5.5 2H12.5A3.5 3.5 0 0 1 16 5.5V3.5H12.5A5.5 5.5 0 0 0 7 9V19.43L2 23Z" fill="#F2C9A4"/>
+        <path d="M9 9A3.5 3.5 0 0 1 12.5 5.5H19.5A3.5 3.5 0 0 1 23 9V7H19.5A5.5 5.5 0 0 0 14 12.5V22.93L9 26.5Z" fill="#C2410C"/>
+        <path d="M16 12.5A3.5 3.5 0 0 1 19.5 9H26.5A3.5 3.5 0 0 1 30 12.5V30L23 25L16 30Z" fill="#7C2D12"/>
       </g>
       <text x="800" y="133" fill="#7C2D12" font-size="17" class="bold">Signet</text>
       <rect x="1014" y="110" width="72" height="30" rx="8" fill="#C2410C"/>
@@ -101,9 +101,9 @@
       <rect x="762" y="269" width="326" height="91" rx="12" fill="#FFFFFF" stroke="#B08350" stroke-width="1.5"/>
       <rect x="776" y="283" width="58" height="58" rx="8" fill="#FBEEE1"/>
       <g transform="translate(789 294) scale(1.1)">
-        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H16V25L10 21.4L4 25V5.5Z" fill="#F2C9A4"/>
-        <path d="M9 7.5A2.5 2.5 0 0 1 11.5 5H21V27L15 23.4L9 27V7.5Z" fill="#C2410C"/>
-        <path d="M14 9.5A2.5 2.5 0 0 1 16.5 7H26V29L20 25.4L14 29V9.5Z" fill="#7C2D12"/>
+        <path d="M2 5.5A3.5 3.5 0 0 1 5.5 2H12.5A3.5 3.5 0 0 1 16 5.5V3.5H12.5A5.5 5.5 0 0 0 7 9V19.43L2 23Z" fill="#F2C9A4"/>
+        <path d="M9 9A3.5 3.5 0 0 1 12.5 5.5H19.5A3.5 3.5 0 0 1 23 9V7H19.5A5.5 5.5 0 0 0 14 12.5V22.93L9 26.5Z" fill="#C2410C"/>
+        <path d="M16 12.5A3.5 3.5 0 0 1 19.5 9H26.5A3.5 3.5 0 0 1 30 12.5V30L23 25L16 30Z" fill="#7C2D12"/>
       </g>
       <text x="849" y="295" fill="#2E2620" font-size="12" class="bold">Signet — self-hosted</text>
       <text x="849" y="315" fill="#C2410C" font-size="10">github.com/Christopher2K/signet</text>
